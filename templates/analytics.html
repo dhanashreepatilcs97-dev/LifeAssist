@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Analytics - LifeAssist</title>
+</head>
+<body>
+
+    <h1>📊 Productivity Analytics</h1>
+    <p>Track your daily productivity and performance.</p>
+
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+    <hr>
+
+    <h2>📋 Task Statistics</h2>
+    <p>Total Tasks: {{ task_stats['total'] or 0 }}</p>
+    <p>Completed Tasks: {{ task_stats['completed'] or 0 }}</p>
+
+    <hr>
+
+<!-- Task Completion Doughnut Chart -->
+<h3>📊 Task Completion Status</h3>
+
+{% if task_chart %}
+    <img
+        src="{{ url_for('static', filename='charts/' + task_chart) }}"
+        alt="Task Completion Chart"
+        style="width: 100%; max-width: 650px; height: auto;"
+    >
+{% else %}
+    <p>No task records available to generate the chart.</p>
+{% endif %}
+
+
+    <h2>📚 Study Statistics</h2>
+    <p>Total Study Time: {{ "%.2f"|format(study_stats['total_minutes'] / 60) }} Hours</p>
+
+    <h3>Subject-wise Study Time</h3>
+
+    {% if subject_stats %}
+        {% for subject in subject_stats %}
+            <p>
+                {{ subject['subject'] }}:
+                {{ "%.2f"|format(subject['total_minutes'] / 60) }} Hours
+            </p>
+        {% endfor %}
+    {% else %}
+        <p>No study records available.</p>
+    {% endif %}
+    <!-- Study Hours Chart -->
+<h3>📊 Subject-wise Study Hours Chart</h3>
+
+{% if study_chart %}
+    <img
+        src="{{ url_for('static', filename='charts/' + study_chart) }}"
+        alt="Subject-wise Study Hours Chart"
+        style="width: 100%; max-width: 750px; height: auto;"
+    >
+{% else %}
+    <p>Add study plans to see your chart.</p>
+{% endif %}
+
+    <hr>
+
+    <h2>💰 Expense Statistics</h2>
+    <p>Total Expenses: ₹{{ "%.2f"|format(expense_stats['total_expenses']) }}</p>
+    <h3>Expense Category Breakdown</h3>
+
+{% if category_stats %}
+    {% for category in category_stats %}
+        <p>
+            {{ category['category'] or 'Other' }}:
+            ₹{{ "%.2f"|format(category['total_amount']) }}
+        </p>
+    {% endfor %}
+{% else %}
+    <p>No expense records available.</p>
+{% endif %}
+
+<!-- Expense Category Pie Chart -->
+<h3>🥧 Expense Distribution by Category</h3>
+
+{% if expense_chart %}
+    <img
+        src="{{ url_for('static', filename='charts/' + expense_chart) }}"
+        alt="Expense Category Pie Chart"
+        style="width: 100%; max-width: 650px; height: auto;"
+    >
+{% else %}
+    <p>No expense records available to generate the chart.</p>
+{% endif %}
+
+
+</body>
+</html>

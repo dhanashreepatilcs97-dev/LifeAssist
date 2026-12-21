@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeAssist - Expense Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+
+    <h1>💰 Expense & Budget Manager</h1>
+    <p>Track your daily expenses and manage your money.</p>
+
+    <br>
+
+    <div class="card">
+        <h2>Add New Expense</h2>
+
+        <form action="{{ url_for('add_expense') }}" method="POST">
+
+            <input type="text" name="title"
+                   placeholder="Expense name" required>
+
+            <br><br>
+
+            <input type="number" name="amount"
+                   placeholder="Amount (₹)" min="0.01" step="0.01" required>
+
+            <br><br>
+
+            <label>Category:</label>
+
+            <select name="category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Education">Education</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <br><br>
+
+            <label>Expense Date:</label>
+            <input type="date" name="expense_date" required>
+
+            <br><br>
+
+            <button type="submit">+ Add Expense</button>
+
+        </form>
+    </div>
+
+    <br>
+
+    <div class="card">
+        <h2>Total Expenses</h2>
+        <h1>₹{{ "%.2f"|format(total) }}</h1>
+    </div>
+
+    <br>
+    <a href="{{ url_for('budget') }}">📊 Manage Monthly Budget</a>
+
+    <h2>Expense History</h2>
+
+    {% if expenses %}
+
+        {% for expense in expenses %}
+
+            <div class="card">
+
+                <h3>{{ expense['title'] }}</h3>
+
+                <p>Amount: ₹{{ "%.2f"|format(expense['amount']) }}</p>
+
+                <p>Category: {{ expense['category'] }}</p>
+
+                <p>Date: {{ expense['expense_date'] }}</p>
+
+                <form action="{{ url_for('delete_expense', expense_id=expense['id']) }}"
+                      method="POST">
+
+                    <button type="submit">Delete Expense</button>
+
+                </form>
+
+            </div>
+
+            <br>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No expenses recorded yet.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

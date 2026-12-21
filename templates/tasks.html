@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeAssist - Smart Tasks</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+
+    <h1>📋 Smart Tasks & Reminders</h1>
+    <p>Organize your daily activities efficiently.</p>
+
+    <br>
+
+    <div class="card">
+        <h2>Add New Task</h2>
+
+        <form action="{{ url_for('add_task') }}" method="POST">
+
+            <input type="text" name="title"
+                   placeholder="Enter task title" required>
+
+            <br><br>
+
+            <textarea name="description"
+                      placeholder="Enter task description"></textarea>
+
+            <br><br>
+
+            <label>Due Date:</label>
+            <input type="date" name="due_date">
+
+            <br><br>
+
+            <button type="submit">+ Add Task</button>
+
+        </form>
+    </div>
+
+    <br>
+
+    <h2>My Tasks</h2>
+
+    {% if tasks %}
+
+        {% for task in tasks %}
+
+            <div class="card">
+
+                <h3>{{ task['title'] }}</h3>
+
+                <p>{{ task['description'] or 'No description' }}</p>
+
+                <p>Due Date: {{ task['due_date'] or 'Not set' }}</p>
+
+                <p>Status: {{ task['status'] }}</p>
+
+                {% if task['status'] != 'Completed' %}
+
+                    <form action="{{ url_for('complete_task', task_id=task['id']) }}"
+                          method="POST">
+                        <button type="submit">Mark Completed</button>
+                    </form>
+
+                {% endif %}
+
+                <br>
+
+                <form action="{{ url_for('delete_task', task_id=task['id']) }}"
+                      method="POST">
+                    <button type="submit">Delete Task</button>
+                </form>
+
+            </div>
+
+            <br>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No tasks added yet. Add your first task!</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeAssist - Smart Study Planner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="main-content">
+
+    <h1>📚 Smart Study Planner</h1>
+    <p>Organize your subjects, topics and study schedule.</p>
+
+    <br>
+
+    <div class="card">
+
+        <h2>Create Study Plan</h2>
+
+        <form action="{{ url_for('add_study') }}" method="POST">
+
+            <label>Subject:</label>
+            <select name="subject" required>
+                <option value="">Select Subject</option>
+                <option value="Python">Python</option>
+                <option value="Java">Java</option>
+                <option value="Data Science">Data Science</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="DSA">DSA</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <br><br>
+
+            <label>Study Topic:</label>
+            <input type="text" name="topic"
+                   placeholder="Enter study topic" required>
+
+            <br><br>
+
+            <label>Study Date:</label>
+            <input type="date" name="study_date" required>
+
+            <br><br>
+
+            <label>Study Duration (minutes):</label>
+            <input type="number" name="duration"
+                   min="1" placeholder="Example: 60" required>
+
+            <br><br>
+
+            <button type="submit">+ Add Study Plan</button>
+
+        </form>
+
+    </div>
+
+    <br>
+
+    <h2>My Study Schedule</h2>
+
+    {% if plans %}
+
+        {% for plan in plans %}
+
+            <div class="card">
+
+                <h3>📖 {{ plan['subject'] }}</h3>
+
+                <p><strong>Topic:</strong> {{ plan['topic'] }}</p>
+
+                <p><strong>Date:</strong> {{ plan['study_date'] }}</p>
+
+                <p><strong>Duration:</strong> {{ plan['duration'] }} minutes</p>
+
+                <form action="{{ url_for('delete_study', plan_id=plan['id']) }}"
+                      method="POST">
+
+                    <button type="submit">Delete Plan</button>
+
+                </form>
+
+            </div>
+
+            <br>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No study plans added yet. Create your first study plan!</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>

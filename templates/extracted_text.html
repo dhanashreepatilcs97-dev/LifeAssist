@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extracted PDF Text - LifeAssist</title>
+</head>
+<body>
+
+    <h1>📄 PDF Text Extractor</h1>
+
+    <h2>{{ filename }}</h2>
+
+    <a href="{{ url_for('documents') }}">
+        ← Back to Documents
+    </a>
+
+    <hr>
+
+    <h3>Extracted Content</h3>
+
+    {% if extracted_text.strip() %}
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ extracted_text }}</pre>
+    {% else %}
+        <p>No readable text found in this PDF.</p>
+    {% endif %}
+
+</body>
+</html>

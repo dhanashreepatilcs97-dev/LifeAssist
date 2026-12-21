@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LifeAssist | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+{% set total_tasks = task_stats['total'] or 0 %}
+{% set pending_tasks = task_stats['pending'] or 0 %}
+{% set completed_tasks = task_stats['completed'] or 0 %}
+{% set completion_rate = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0 %}
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">✦</div>
+            <div>
+                <h2>LifeAssist</h2>
+                <p>SMARTER LIVING</p>
+            </div>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('assistant') }}" class="nav-link">
+                <span>✧</span> AI Assistant
+            </a>
+
+            <a href="{{ url_for('tasks') }}" class="nav-link">
+                <span>☑</span> Smart Tasks
+            </a>
+
+            <a href="{{ url_for('expenses') }}" class="nav-link">
+                <span>₹</span> Expense Manager
+            </a>
+
+            <a href="{{ url_for('study') }}" class="nav-link">
+                <span>▤</span> Study Planner
+            </a>
+
+            <a href="{{ url_for('documents') }}" class="nav-link">
+                <span>▣</span> Documents
+            </a>
+
+            <a href="{{ url_for('analytics') }}" class="nav-link">
+                <span>▥</span> Analytics
+            </a>
+            <a href="{{ url_for('reminders') }}">
+            <span>🔔</span>  Daily Reminders
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-tip">
+                <span>💡</span>
+                <h4>Daily Reminder</h4>
+                <p>Stay consistent. Every small step brings you closer to your goals.</p>
+            </div>
+
+            <a class="logout" href="{{ url_for('logout') }}">
+                ↪ &nbsp; Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <p class="topbar-label">PERSONAL PRODUCTIVITY SPACE</p>
+
+                <h1>Hello, {{ name }}! 👋</h1>
+
+                <p class="topbar-subtitle">
+                    Here's what's happening in your LifeAssist today.
+                </p>
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">👤</div>
+
+                <div>
+                    <strong>{{ name }}</strong>
+                    <small>Personal Account</small>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- HERO -->
+        <section class="hero-section">
+
+            <div class="hero-content">
+
+                <span class="hero-tag">
+                    ✨ YOUR DAY, ORGANIZED
+                </span>
+
+                <h2>Make every day<br>count with LifeAssist.</h2>
+
+                <p>
+                    Your personal space to plan better, study smarter,
+                    manage money and stay organized.
+                </p>
+
+                <a href="{{ url_for('assistant') }}" class="hero-btn">
+                    Talk to your Assistant →
+                </a>
+
+            </div>
+
+            <div class="hero-photo">
+                <img
+                    src="{{ url_for('static', filename='images/lifeassist-workspace.jpg') }}"
+                    alt="Student workspace">
+            </div>
+
+        </section>
+
+
+        <!-- LIVE STATISTICS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">YOUR OVERVIEW</p>
+                    <h2>Activity at a glance</h2>
+                    <p>Your information, updated from your records.</p>
+                </div>
+            </div>
+
+
+            <div class="stats-grid">
+
+                <!-- TASKS -->
+                <a href="{{ url_for('tasks') }}" class="stat-card">
+
+                    <div class="stat-card-top">
+                        <div class="stat-icon stat-purple">☑</div>
+                        <span class="stat-arrow">↗</span>
+                    </div>
+
+                    <p class="stat-label">Total Tasks</p>
+
+                    <h3>{{ total_tasks }}</h3>
+
+                    <div class="stat-bottom">
+                        <span>{{ pending_tasks }} pending</span>
+                        <span>{{ completed_tasks }} completed</span>
+                    </div>
+
+                </a>
+
+
+                <!-- EXPENSES -->
+                <a href="{{ url_for('expenses') }}" class="stat-card">
+
+                    <div class="stat-card-top">
+                        <div class="stat-icon stat-green">₹</div>
+                        <span class="stat-arrow">↗</span>
+                    </div>
+
+                    <p class="stat-label">Monthly Expenses</p>
+
+                    <h3>₹{{ "%.2f"|format(monthly_expenses) }}</h3>
+
+                    <div class="stat-bottom">
+                        <span>Current month spending</span>
+                    </div>
+
+                </a>
+
+
+                <!-- STUDY -->
+                <a href="{{ url_for('study') }}" class="stat-card">
+
+                    <div class="stat-card-top">
+                        <div class="stat-icon stat-orange">📚</div>
+                        <span class="stat-arrow">↗</span>
+                    </div>
+
+                    <p class="stat-label">Total Study Hours</p>
+
+                    <h3>{{ total_study_hours }}</h3>
+
+                    <div class="stat-bottom">
+                        <span>{{ today_study_count }} plans today</span>
+                    </div>
+
+                </a>
+
+
+                <!-- DOCUMENTS -->
+                <a href="{{ url_for('documents') }}" class="stat-card">
+
+                    <div class="stat-card-top">
+                        <div class="stat-icon stat-blue">📁</div>
+                        <span class="stat-arrow">↗</span>
+                    </div>
+
+                    <p class="stat-label">Saved Documents</p>
+
+                    <h3>{{ document_count }}</h3>
+
+                    <div class="stat-bottom">
+                        <span>PDF document collection</span>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- MAIN DASHBOARD GRID -->
+        <section class="dashboard-grid">
+
+
+            <!-- TASK PROGRESS -->
+            <div class="panel task-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">PERFORMANCE</p>
+                        <h2>Task Progress</h2>
+                    </div>
+
+                    <a href="{{ url_for('tasks') }}" class="view-link">
+                        View all →
+                    </a>
+                </div>
+
+                <div class="progress-content">
+
+                    <div class="progress-circle"
+                         style="--progress: {{ completion_rate }}%;">
+
+                        <div class="progress-circle-inner">
+                            <strong>{{ "%.0f"|format(completion_rate) }}%</strong>
+                            <small>Completed</small>
+                        </div>
+
+                    </div>
+
+                    <div class="progress-details">
+
+                        <div class="progress-item">
+                            <span class="legend-dot dot-green"></span>
+                            <div>
+                                <strong>{{ completed_tasks }}</strong>
+                                <small>Completed tasks</small>
+                            </div>
+                        </div>
+
+                        <div class="progress-item">
+                            <span class="legend-dot dot-orange"></span>
+                            <div>
+                                <strong>{{ pending_tasks }}</strong>
+                                <small>Pending tasks</small>
+                            </div>
+                        </div>
+
+                        <div class="progress-item">
+                            <span class="legend-dot dot-purple"></span>
+                            <div>
+                                <strong>{{ total_tasks }}</strong>
+                                <small>Total tasks</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <a href="{{ url_for('tasks') }}" class="panel-action">
+                    Organize your tasks →
+                </a>
+
+            </div>
+
+
+            <!-- MONTHLY BUDGET -->
+            <div class="panel budget-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">MONEY MANAGEMENT</p>
+                        <h2>Monthly Budget</h2>
+                    </div>
+
+                    <div class="budget-icon">₹</div>
+                </div>
+
+                <p class="budget-caption">Total monthly budget</p>
+
+                <h2 class="budget-amount">
+                    ₹{{ "%.2f"|format(monthly_budget) }}
+                </h2>
+
+                <div class="budget-info">
+                    <span>Amount spent</span>
+                    <strong>₹{{ "%.2f"|format(monthly_expenses) }}</strong>
+                </div>
+
+                <div class="budget-track">
+                    <<div class="budget-fill"
+                        style="width: {{ budget_percentage }}%;">
+                    </div>
+                </div>
+
+                <div class="budget-info budget-remaining">
+
+                    <span>Remaining amount</span>
+
+                    <strong class="{% if remaining_budget < 0 %}over-budget{% endif %}">
+                        ₹{{ "%.2f"|format(remaining_budget) }}
+                    </strong>
+
+                </div>
+
+                {% if monthly_budget <= 0 %}
+
+                    <p class="budget-message">
+                        Set your monthly budget to track your spending.
+                    </p>
+
+                {% elif remaining_budget < 0 %}
+
+                    <p class="budget-message over-budget">
+                        You have exceeded your monthly budget.
+                    </p>
+
+                {% else %}
+
+                    <p class="budget-message">
+                        You're using {{ "%.1f"|format(budget_percentage) }}% of your budget.
+                    </p>
+
+                {% endif %}
+
+                <a href="{{ url_for('expenses') }}" class="panel-action">
+                    Manage expenses →
+                </a>
+
+            </div>
+
+
+            <!-- UPCOMING TASKS -->
+            <div class="panel upcoming-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">STAY ON TRACK</p>
+                        <h2>Upcoming Deadlines</h2>
+                    </div>
+
+                    <a href="{{ url_for('tasks') }}" class="view-link">
+                        View all →
+                    </a>
+                </div>
+
+                {% if upcoming_tasks %}
+
+                    <div class="activity-list">
+
+                        {% for task in upcoming_tasks %}
+
+                            <div class="activity-item">
+
+                                <div class="activity-icon task-activity">
+                                    ✓
+                                </div>
+
+                                <div class="activity-info">
+                                    <strong>{{ task['title'] }}</strong>
+                                    <small>Due: {{ task['due_date'] }}</small>
+                                </div>
+
+                                <span class="status-pending">Pending</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <span>🎉</span>
+                        <h3>All caught up!</h3>
+                        <p>No upcoming pending deadlines found.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- RECENT STUDY ACTIVITY -->
+            <div class="panel study-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">LEARNING SPACE</p>
+                        <h2>Recent Study Activity</h2>
+                    </div>
+
+                    <a href="{{ url_for('study') }}" class="view-link">
+                        View all →
+                    </a>
+                </div>
+
+                {% if recent_studies %}
+
+                    <div class="activity-list">
+
+                        {% for study_item in recent_studies %}
+
+                            <div class="activity-item">
+
+                                <div class="activity-icon study-activity">
+                                    📚
+                                </div>
+
+                                <div class="activity-info">
+                                    <strong>{{ study_item['subject'] }}</strong>
+                                    <small>{{ study_item['topic'] }}</small>
+                                    <small>{{ study_item['study_date'] }}</small>
+                                </div>
+
+                                <span class="study-duration">
+                                    {{ study_item['duration'] }} min
+                                </span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <span>📖</span>
+                        <h3>Start learning today</h3>
+                        <p>Your recent study sessions will appear here.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- EXPENSE BREAKDOWN -->
+            <div class="panel expense-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">SPENDING INSIGHTS</p>
+                        <h2>Expense Breakdown</h2>
+                    </div>
+
+                    <a href="{{ url_for('expenses') }}" class="view-link">
+                        Details →
+                    </a>
+                </div>
+
+                {% if expense_categories and monthly_expenses > 0 %}
+
+                    <div class="expense-category-list">
+
+                        {% for category in expense_categories %}
+
+                            <div class="category-item">
+
+                                <div class="category-heading">
+                                    <strong>{{ category['category'] or 'Uncategorized' }}</strong>
+
+                                    <span>
+                                        ₹{{ "%.2f"|format(category['total']) }}
+                                    </span>
+                                </div>
+
+                                <div class="category-track">
+
+                                    <<div class="category-fill"
+                                         style="width: {{ (category['total'] / monthly_expenses * 100)|round(1) }}%;">
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <span>💰</span>
+                        <h3>No spending data yet</h3>
+                        <p>Add an expense to see your breakdown.</p>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+        </section>
+
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-actions-section">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">QUICK ACCESS</p>
+                    <h2>What would you like to do?</h2>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('tasks') }}" class="quick-action">
+                    <span class="quick-icon quick-purple">＋</span>
+                    <div>
+                        <strong>Add a Task</strong>
+                        <small>Organize your work</small>
+                    </div>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                <a href="{{ url_for('study') }}" class="quick-action">
+                    <span class="quick-icon quick-orange">📚</span>
+                    <div>
+                        <strong>Plan Study</strong>
+                        <small>Schedule learning time</small>
+                    </div>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                <a href="{{ url_for('expenses') }}" class="quick-action">
+                    <span class="quick-icon quick-green">₹</span>
+                    <div>
+                        <strong>Add Expense</strong>
+                        <small>Track your spending</small>
+                    </div>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                <a href="{{ url_for('documents') }}" class="quick-action">
+                    <span class="quick-icon quick-blue">📁</span>
+                    <div>
+                        <strong>Upload PDF</strong>
+                        <small>Save your documents</small>
+                    </div>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <p>© 2026 LifeAssist | Personal Productivity Workspace</p>
+            <p>Designed and developed as an MCA student project.</p>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

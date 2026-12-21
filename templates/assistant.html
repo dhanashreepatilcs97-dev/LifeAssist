@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeAssist - Personal Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #eef2ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .assistant-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .assistant-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .assistant-header h1 {
+            color: #3730a3;
+            margin-bottom: 8px;
+        }
+
+        .status {
+            color: #16a34a;
+            font-size: 14px;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .quick-actions button {
+            padding: 10px 14px;
+            border: 1px solid #c7d2fe;
+            background: #eef2ff;
+            color: #3730a3;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .chat-box {
+            height: 390px;
+            overflow-y: auto;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin: 12px 0;
+            border-radius: 13px;
+            max-width: 80%;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .user-message {
+            background: #4f46e5;
+            color: white;
+            margin-left: auto;
+        }
+
+        .bot-message {
+            background: #e2e8f0;
+            color: #1e293b;
+            margin-right: auto;
+        }
+
+        .typing {
+            color: #64748b;
+            font-style: italic;
+            margin: 10px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .chat-input button {
+            padding: 12px 22px;
+            border: none;
+            background: #4f46e5;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .clear-button {
+            display: block;
+            margin: 15px auto 0;
+            padding: 9px 16px;
+            border: none;
+            background: #fee2e2;
+            color: #b91c1c;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        @media(max-width: 600px) {
+            .assistant-container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .chat-box {
+                height: 350px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="assistant-container">
+
+    <div class="assistant-header">
+        <h1>🤖 LifeAssist Assistant</h1>
+        <p>Your personal productivity partner</p>
+        <div class="status">● Assistant Online</div>
+    </div>
+
+    <div class="quick-actions">
+        <button type="button" onclick="sendMessage('Show my tasks')">
+            📋 My Tasks
+        </button>
+
+        <button type="button" onclick="sendMessage('Show completed tasks')">
+            ✅ Completed
+        </button>
+
+        <button type="button" onclick="sendMessage('Total expenses')">
+            💰 Expenses
+        </button>
+
+        <button type="button" onclick="sendMessage('Show my study plans')">
+            📚 Study Plans
+        </button>
+
+        <button type="button" onclick="sendMessage('Give me suggestions')">
+            💡 Suggestions
+        </button>
+
+        <button onclick="sendMessage('Show my daily summary')">
+            📅 Daily Summary
+        </button>
+        <button onclick="sendMessage('Show my upcoming deadlines')">
+            🔔 Deadline Alerts
+        </button>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-message">
+            Hello! 👋 Welcome to LifeAssist.
+
+            I can help you manage your tasks, expenses and study plans.
+
+            How can I help you today?
+        </div>
+    </div>
+
+    <form class="chat-input" id="chatForm">
+        <input
+            type="text"
+            id="userMessage"
+            placeholder="Type your message..."
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">Send ➤</button>
+    </form>
+
+    <button class="clear-button" type="button" onclick="clearChat()">
+        🗑 Clear Chat
+    </button>
+
+</div>
+
+<script>
+const chatForm = document.getElementById("chatForm");
+const chatBox = document.getElementById("chatBox");
+const userInput = document.getElementById("userMessage");
+
+function addMessage(message, type) {
+    const div = document.createElement("div");
+    div.className = "message " + type;
+    div.textContent = message;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function sendMessage(message) {
+    message = message.trim();
+
+    if (!message) return;
+
+    addMessage(message, "user-message");
+
+    userInput.value = "";
+    userInput.disabled = true;
+
+    const typing = document.createElement("div");
+    typing.className = "typing";
+    typing.textContent = "LifeAssist is thinking...";
+    chatBox.appendChild(typing);
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({message: message})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.reply || "Request failed.");
+        }
+
+        addMessage(data.reply, "bot-message");
+
+    } catch (error) {
+        addMessage(error.message || "Something went wrong.", "bot-message");
+    } finally {
+        typing.remove();
+        userInput.disabled = false;
+        userInput.focus();
+    }
+}
+
+chatForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    sendMessage(userInput.value);
+});
+
+function clearChat() {
+    chatBox.innerHTML = "";
+
+    addMessage(
+        "Hello! 👋 How can I help you today?",
+        "bot-message"
+    );
+}
+</script>
+
+</body>
+</html>
